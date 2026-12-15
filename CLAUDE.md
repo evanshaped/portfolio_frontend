@@ -122,6 +122,12 @@ are dead code from an earlier multi-corpus design. The live path is
   client-side to surface it.
 - The `Old working changes` stash adds an Enter-key submit handler to `CustomPatternField` — unrelated
   WIP, not part of any run mode.
+- The `WIP: idiom dropdown triggers random selection` stash (2026-08-01) passes `MenuProps` to the
+  idiom `Select` in `IdiomSelect.jsx`: menu anchored below the field, paper capped at 200px tall. Its
+  message names the bug it presumably targets (the long menu opening over "Choose Random Idiom"), not
+  the change. Unverified WIP, not part of any run mode.
+- When `start_search` fails corpus validation, the backend sends a bare 500 with no message (see
+  the backend `CLAUDE.md`). The SPA can only show `errorMatchInfo` ("error" in every field).
 
 ## Commands
 
@@ -134,7 +140,8 @@ npm run lint     # eslint 9 flat config
 ```
 
 There is no test setup. `eslint.config.js` is **gitignored** despite existing locally, so `npm run
-lint` may fail on a fresh clone.
+lint` may fail on a fresh clone. Locally (2026-12-15) `npm run build` succeeds, with Vite's
+>500 kB chunk warning, and `npm run lint` reports 10 warnings and no errors.
 
 Debugging the SPA in Chrome uses the workspace-level `../.vscode/launch.json` config, which points at
 `:5173` with `webRoot` set to this repo's `src/`.
@@ -144,7 +151,13 @@ Debugging the SPA in Chrome uses the workspace-level `../.vscode/launch.json` co
 Two stages: `node:20.18.0-alpine` runs `npm ci` + `npm run build`, then `nginx:alpine` receives
 `dist/` at `/usr/share/nginx/html` and `nginx.conf` at `/etc/nginx/conf.d/default.conf`. Note the
 build stage uses Node 20 while local dev may be on a different version — `package-lock.json` is
-committed and `npm ci` is used, so keep the lockfile in sync.
+committed and `npm ci` is used, so keep the lockfile in sync. (Local Node is 20.18.1, matching.)
+
+Two version risks in the image. First, Node 20 reached end-of-life in April 2026. Second,
+`nginx:alpine` is an unpinned tag, so each rebuild picks up whatever nginx is current, and the image
+last pushed is from September 2025. Recent nginx versions log a deprecation warning for
+`listen 443 ssl http2;` and expect a separate `http2 on;` directive instead. That warning is
+harmless, but check `docker compose logs frontend` after the first rebuild.
 
 ## Agent skills
 
